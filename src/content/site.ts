@@ -26,6 +26,12 @@ export const site = {
    */
   resume: "/resume",
   resumePdf: "/resume.pdf",
+  /**
+   * Full-length (two-page) résumé. /resume offers it as a "Full-length
+   * version" download whenever public/resume-full.pdf exists; delete the
+   * file to hide the button.
+   */
+  resumeFullPdf: "/resume-full.pdf",
 
   socials: [
     { label: "GitHub", href: "https://github.com/k-amin07" },
