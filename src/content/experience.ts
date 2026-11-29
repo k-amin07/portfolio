@@ -12,9 +12,9 @@ export const jobs: Job[] = [
   {
     company: "PackageX",
     url: "https://packagex.io",
-    location: "Islamabad, Pakistan",
+    location: "Remote",
     blurb:
-      "Logistics and inventory platform. Clients keep their ERP and storefront; PackageX connects them and runs the warehouse floor.",
+      "US-based logistics and inventory platform. Clients keep their ERP and storefront; PackageX connects them and runs the warehouse floor.",
     caseStudies: [
       "fulfillment-operations",
       "inbound-receiving",
@@ -59,9 +59,11 @@ export const jobs: Job[] = [
         start: "2022-02",
         end: "2024-01",
         highlights: [
-          "Led a team of two engineers building the backend for 9 web and mobile apps on Node.js, Apollo GraphQL and Neo4j.",
-          "Migrated more than 95% of legacy, unstructured Firebase data into a unified Neo4j/GraphQL schema with minimal loss.",
-          "Ran AWS infrastructure and CI/CD: CloudFormation stacks, push-to-deploy pipelines from GitHub, EC2, S3, Lambda and SQS. Cut deployment overhead by 50%.",
+          "Led a team of two engineers designing and building the backend for 9 web and mobile apps on Node.js, Apollo GraphQL and Neo4j, as the seed-stage company scaled.",
+          "Split the carrier and vendor sides of the business and replaced manual record keeping, so more than 95% of business use cases ran through the platform.",
+          "Migrated all existing business data from Firebase to Neo4j with a migration tool that kept it consistent, so teams could run detailed analysis and forecasting.",
+          "Key contributor to the company's fintech vertical: invoice factoring for brokers, projected to raise revenue by up to 15%.",
+          "Ran AWS infrastructure and CI/CD: CloudFormation stacks, push-to-deploy pipelines from GitHub, EC2, S3, Lambda and SQS. Cut deployment time by 50%.",
         ],
       },
     ],
@@ -69,16 +71,20 @@ export const jobs: Job[] = [
   },
   {
     company: "Eastman Enterprises",
+    url: "https://www.linkedin.com/company/eastman-enterprises-pk/",
     location: "Lahore, Pakistan",
     positions: [
       {
         title: "Software Engineer",
         start: "2021-08",
         end: "2022-01",
-        highlights: ["Built backend APIs and managed third-party integrations."],
+        highlights: [
+          "Integrated digital payment solutions into a client's backend, cutting payment processing time by 30% and raising transaction efficiency by 20%.",
+          "Added automated reply prompts to the company's support chatbot using SVO extraction, word stemming and category classification, cutting average resolution time by 30%.",
+          "Hardened the APIs against SQL injection and cross-site scripting with input validation and sanitization.",
+        ],
       },
     ],
-    stack: ["Node.js"],
   },
   {
     company: "LUMS",
