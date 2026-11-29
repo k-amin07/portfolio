@@ -338,8 +338,8 @@ function About() {
           {site.location} · {site.availability}. Or grab the{" "}
           <a href={site.resume} className="link">
             résumé
-          </a>{" "}
-          (fair warning: it links back here).
+          </a>
+          .
         </p>
       </div>
     </Section>
