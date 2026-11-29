@@ -78,16 +78,16 @@ export const caseStudies: CaseStudy[] = [
     slug: "llm-content-moderation",
     title: "Cost-effective content moderation with LLMs",
     summary:
-      "MS thesis: can LLMs enforce a community's own rules the way its human moderators do, and how cheaply? A LangGraph multi-agent pipeline with community-aware semantic caching.",
+      "MS thesis: how close can small, cheap LLMs get to human moderators on toxic content, and how much can a semantic cache of past human decisions save?",
     kind: "Research",
     context: "MS thesis, LUMS",
     role: "Researcher",
     period: "2024 – 2025",
-    stack: ["Python", "LangGraph", "LangChain", "RedisVL", "all-mpnet-base-v2", "OpenAI Batch API"],
+    stack: ["Python", "RedisVL", "LangCache-Embed", "all-mpnet-base-v2", "OpenAI Batch API", "OpenRouter", "LangChain", "LangGraph"],
     facts: [
-      { value: "LangGraph", label: "multi-agent moderation pipeline" },
-      { value: "RedisVL", label: "semantic cache per community" },
-      { value: "4o-mini", label: "fine-tuned as a cheaper judge" },
+      { value: "107K", label: "human-rated comments, four small LLMs" },
+      { value: "1/32", label: "the cost: Llama 3.1 8B vs GPT-4o-mini, near-equal accuracy" },
+      { value: "~9 ms", label: "per cache hit, 10x+ faster than any LLM" },
     ],
   },
 ];

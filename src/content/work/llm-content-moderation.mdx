@@ -1,28 +1,46 @@
-Online communities moderate by their own rules. A comment that breaks one subreddit's rules can be fine in the next. Human moderators carry that context, but they don't scale; general-purpose toxicity classifiers scale, but they don't know the rules.
+Moderation has two familiar options. Human moderators understand context but don't scale, and the work takes a toll on them. Rule-based filters scale but miss nuance. LLMs read context well, but a model call for every comment costs money and adds latency, which smaller platforms can't absorb.
 
-My MS thesis at LUMS, advised by **Dr. Ihsan Ayyub Qazi** and **Dr. Zafar Qazi**, asked two questions. Can LLMs reproduce a community's own rule enforcement the way its moderators do? And can they do it at a cost a community could actually pay?
+My MS thesis at LUMS, advised by **Dr. Ihsan Ayyub Qazi** and **Dr. Zafar Qazi**, asked how close small, cheap LLMs get to human judgment on toxic content, and how much a semantic cache of past decisions can save.
 
-## Measuring the models
+## Small models against human ratings
 
-I built a dataset from Reddit communities with their written rules and their moderators' actual decisions, then had several LLMs rate the same comments. Ratings ran through the OpenAI Batch API to keep cost down, and every model's verdicts were compared with the human decisions and with each other using inter-rater agreement (Cohen's κ), along with cost and latency per comment.
+The data is a public set of 107K comments from Reddit, 4chan and Twitter, each rated for toxicity by five people on a five-point scale. A comment counts as toxic when its median rating is "toxic" or above, which marks 8K of them. People don't always agree: the one-word comment "abortion" appears twice, rated toxic by one group of raters and benign by another. I kept those disagreements. What's acceptable differs between communities, and in a real deployment a community's own past decisions would be its ground truth.
 
-That gave a baseline: which models agree with moderators, on which kinds of rules, and what each verdict costs. I also fine-tuned GPT-4o-mini on the labelled data to see whether a small, cheap model could stand in for a large one.
+I ran four small models over every comment: GPT-4o-mini, Llama 3.1 8B, Gemma 3 12B and Qwen 2.5 7B, through the OpenAI Batch API and OpenRouter. Each model rates a comment from 1 to 10 and gives a reason of five words or fewer, since output tokens cost more than input tokens. A rating of 7 or more counts as toxic.
 
-## A pipeline that knows the rules
+| Model | Accuracy | Precision | Recall | F1 | Est. cost, all 107K |
+| --- | --- | --- | --- | --- | --- |
+| GPT-4o-mini | 0.761 | 0.734 | 0.818 | 0.774 | $15.63 |
+| Llama 3.1 8B | 0.740 | 0.696 | 0.853 | 0.767 | $0.48 |
+| Qwen 2.5 7B | 0.697 | 0.641 | 0.896 | 0.747 | $3.57 |
+| Gemma 3 12B | 0.689 | 0.626 | 0.940 | 0.751 | $4.20 |
 
-<ModerationPipeline />
+I also measured agreement directly: Cohen's kappa for each model against the human labels and between every pair of models, plus Fleiss' kappa and Krippendorff's alpha across the human raters and across the models.
 
-The moderation pipeline is a **LangGraph multi-agent graph**. One agent classifies which of the community's rules, if any, a comment touches. Another decides enforcement. A guardrail step checks the output stays within policy and on format, so a model that goes off-script can't take an action on its own.
+Llama 3.1 8B came within about two points of GPT-4o-mini's accuracy at roughly 1/32 of the cost, and both matched what earlier work reported for the larger GPT-3.5. All four models were better at confirming toxic comments than at clearing benign ones. Slang and missing context pushed harmless comments toward "toxic": every model flagged a comment about a reality TV show as rude, ignoring the hashtag that gave it context.
 
 ## Paying for each idea only once
 
-Communities see the same comments again and again: the same insult, the same spam, the same off-topic question. Paying a model to judge each copy is wasted money.
+Many comments repeat what someone has already said. So each comment is first embedded and looked up in a Redis semantic cache (RedisVL) filled with past human decisions. If a close enough comment is already there, its label is reused and no model is called.
 
-So before the agents run, each comment is embedded with **all-mpnet-base-v2** and looked up in a **RedisVL semantic cache**. If a close enough comment has already been judged, its verdict is reused without a model call. Two details made this work:
+<ModerationPipeline />
 
-- **The cache is scoped per community and per agent.** A hit in one subreddit says nothing about another with different rules, and a classifier's answer isn't an enforcer's.
-- **The similarity threshold is tuned, not guessed.** I swept it on held-out data and picked the point that traded cache hits against agreement with moderators, then measured how much latency and API cost each threshold saved.
+The hard part is "close enough". Lower the similarity threshold and more comments hit the cache, but fewer of those hits carry the right label. I treated the threshold as a hyperparameter: take every toxic comment plus an equal number of benign ones, load 80% into the cache, query with the other 20%, sweep the threshold, and repeat. The best threshold is where the hit-rate and correct-label curves cross.
+
+I compared two embedding models. **LangCache-Embed** hit more often at every threshold. At its best point, a cosine similarity of 0.731, 65% of queries hit the cache and 65% of those hits matched the human label. **all-mpnet-base-v2** reached a similar balance only at 0.499, low enough to match comments that share a topic but not a meaning.
+
+Some mismatches aren't errors at all: near-identical comments in the data carry different human labels. For hits below a chosen similarity, a much shorter prompt asks the model a yes-or-no question: does this past human label fit this comment? It uses about a third of the tokens of a full rating.
+
+The cache barely touches the latency budget. Embedding a comment takes about 29 ms on a consumer CPU and a lookup under a millisecond; adding network latency inside an AWS region brings a cache hit to about 9 ms. Every LLM was at least an order of magnitude slower. A dedicated Redis instance starts at $5 a month, and both embedding models run locally at no cost.
+
+## Fine-tuning looked better than it was
+
+I fine-tuned GPT-4o-mini on 2,000 labelled comments, half toxic and half benign. Accuracy jumped from 0.761 to 0.925, but recall fell to 0.017: the tuned model caught fewer than 2% of toxic comments. It also costs twice as much per token to run. Judged on accuracy alone, it would have looked like the best model in the study.
+
+## Where it started
+
+The project began closer to Reddit's own moderation: a LangGraph prototype in which agents checked comments against Reddiquette and each subreddit's rules, fetched live from Reddit, with a RedisVL cache in front. The final study moved to a large human-rated dataset, so every model and cache decision could be scored against people.
 
 ## What I took from it
 
-Most of the cost of LLMs in production is repetition, and most of the risk is a model acting outside its brief. Caching by meaning attacks the first, and a graph with an explicit guardrail step attacks the second.
+Most of the cost of LLM moderation is repetition, and a cache built from past human decisions removes a large share of it at almost no latency. Small models get close to larger ones at a fraction of the price. And a single headline metric can hide a broken model, so measure several.

@@ -5,36 +5,49 @@ export function ModerationPipeline() {
   return (
     <Figure
       minWidth={720}
-      caption="A comment is embedded first. If a close enough comment from the same community has already been judged, its verdict is reused; only misses reach the agents. The cache is scoped per community because the same sentence can break one subreddit's rules and be fine in another."
+      caption="Each comment is embedded and checked against a cache of past human decisions. A close enough match reuses the human label with no model call, and borderline matches can get a cheap yes-or-no check. Only misses reach the LLM, and its label is stored for next time."
     >
-      <Svg id={id} width={900} height={330} label="Moderation pipeline: a comment is embedded, looked up in a per-community semantic cache; a hit returns the cached verdict, a miss goes to LangGraph agents for rule classification, enforcement and a guardrail check, and the verdict is written back to the cache.">
-        <Node x={16} y={40} w={140} h={64} title="Comment" sub="+ community rules" />
-        <Edge id={id} d="M156,72 H190" />
-        <Node x={192} y={40} w={170} h={64} title="Embed" sub="all-mpnet-base-v2" />
-        <Edge id={id} d="M362,72 H396" />
-        <Node x={398} y={30} w={190} h={84} title="Semantic cache" sub="RedisVL, per community\nsimilarity threshold\ntuned on held-out data" tone="accent" />
-        <Edge id={id} d="M588,58 H700" accent />
-        <Label x={644} y={50} tone="accent">
+      <Svg
+        id={id}
+        width={900}
+        height={350}
+        label="Moderation with a semantic cache: a comment is embedded and looked up in a RedisVL cache of past human labels. A hit above the similarity threshold reuses the human label with no LLM call; borderline hits can be confirmed with a short yes-or-no prompt. A miss goes to a small LLM, which rates toxicity from 1 to 10, and the resulting label is stored in the cache."
+      >
+        <Node x={16} y={40} w={130} h={64} title="Comment" sub="to moderate" />
+        <Edge id={id} d="M146,72 H178" />
+        <Node x={180} y={40} w={176} h={64} title="Embed" sub="LangCache-Embed or\nall-mpnet-base-v2" />
+        <Edge id={id} d="M356,72 H388" />
+        <Node
+          x={390}
+          y={26}
+          w={200}
+          h={92}
+          title="Semantic cache"
+          sub="RedisVL, past human labels\nhit if similarity ≥ threshold\n(0.731 for LangCache-Embed)"
+          tone="accent"
+        />
+        <Edge id={id} d="M590,56 H700" accent />
+        <Label x={645} y={48} tone="accent">
           hit
         </Label>
-        <Node x={702} y={34} w={182} h={48} title="Cached verdict" sub="no model call" />
+        <Node x={702} y={30} w={182} h={52} title="Reuse human label" sub="no LLM call, ~9 ms" />
+        <Edge id={id} d="M793,82 V120" dashed />
+        <Node x={702} y={122} w={182} h={60} title="Yes/no check" sub="borderline hits only\n~1/3 of the tokens" tone="muted" />
 
-        <Edge id={id} d="M493,114 V168" />
-        <Label x={503} y={146} anchor="start">
+        <Edge id={id} d="M490,118 V206" />
+        <Label x={500} y={166} anchor="start">
           miss
         </Label>
-        <Group x={176} y={184} w={640} h={92} label="LangGraph agents" />
-        <Node x={192} y={202} w={180} h={56} title="Rule classifier" sub="which rule, if any" />
-        <Edge id={id} d="M372,230 H402" />
-        <Node x={404} y={202} w={180} h={56} title="Enforcer" sub="remove or keep" />
-        <Edge id={id} d="M584,230 H614" />
-        <Node x={616} y={202} w={184} h={56} title="Guardrail check" sub="catches rogue outputs" />
-        <Edge id={id} d="M800,230 H850 V140 H560 V118" />
-        <Label x={705} y={133}>
-          store verdict
+        <Group x={176} y={210} w={464} h={92} label="Small LLM" />
+        <Node x={192} y={228} w={220} h={56} title="Rate toxicity" sub="1–10 + five-word reason" />
+        <Edge id={id} d="M412,256 H442" />
+        <Node x={444} y={228} w={180} h={56} title="Label" sub="7 or more = toxic" />
+        <Edge id={id} d="M624,256 H660 V140 H560 V120" />
+        <Label x={668} y={204} anchor="start">
+          store label
         </Label>
-        <Label x={450} y={308}>
-          evaluated against human moderator decisions: agreement, cost and latency per model
+        <Label x={450} y={334}>
+          scored against 107K human-rated comments: accuracy, F1, Cohen&apos;s kappa, cost, latency
         </Label>
       </Svg>
     </Figure>
