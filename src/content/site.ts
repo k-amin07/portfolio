@@ -27,9 +27,9 @@ export const site = {
   resume: "/resume",
   resumePdf: "/resume.pdf",
   /**
-   * Full-length (two-page) résumé. /resume offers it as a "Full-length
-   * version" download whenever public/resume-full.pdf exists; delete the
-   * file to hide the button.
+   * Full-length (two-page) résumé. When public/resume-full.pdf exists,
+   * /resume shows a Condensed / Full length switch, and the viewer,
+   * Download PDF and Email it follow it. Delete the file to remove the switch.
    */
   resumeFullPdf: "/resume-full.pdf",
 

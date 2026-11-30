@@ -22,7 +22,7 @@ All content is in `src/content/`. If an entry is missing a field or has a malfor
 | Case studies (list and header facts) | `src/content/work.ts` |
 | Case study body | `src/content/work/<slug>.mdx` |
 | Résumé (one page, shown on `/resume`) | `public/resume.pdf` |
-| Full-length résumé (download only) | `public/resume-full.pdf` |
+| Full-length résumé (behind the switch on `/resume`) | `public/resume-full.pdf` |
 | Profile photo | `src/assets/khizar.jpeg` (square; replace the file, same name) |
 
 ### Start a new job
@@ -55,7 +55,7 @@ A promotion within the same company works the same way: set `end` on the old pos
 
 Overwrite `public/resume.pdf` and deploy. `/resume` shows it in the page (rendered with pdf.js, so it works on phones too, with its links clickable), plus a **Download PDF** button and an **Email it** button. On devices that can share files (phones, Safari), Email it opens the share sheet with the PDF attached. Elsewhere it opens the default mail app with a link to the PDF, because `mailto:` can't carry attachments.
 
-The full-length résumé lives at `public/resume-full.pdf`. When that file exists, `/resume` adds a **Full-length version** download button next to the others; the page itself still shows the one-page résumé. Overwrite the file to update it, or delete it to hide the button.
+The full-length résumé lives at `public/resume-full.pdf`. When that file exists, `/resume` shows a **Condensed / Full length** switch (condensed by default), and the viewer, **Download PDF** and **Email it** all follow the selected version. Overwrite the file to update it, or delete it to remove the switch.
 
 ### Add a case study
 
